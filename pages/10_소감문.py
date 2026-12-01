@@ -91,11 +91,11 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 3. API 키 검증 및 클라이언트 초기화
-if "gemini_api_key" not in st.secrets:
-    st.error("⚠️ Streamlit Secrets에 `gemini_api_key`가 설정되어 있지 않습니다. 설정 후 다시 실행해 주세요.")
+if "gemini_api" not in st.secrets:
+    st.error("⚠️ Streamlit Secrets에 `gemini_api`가 설정되어 있지 않습니다. 설정 후 다시 실행해 주세요.")
     st.stop()
 
-client = genai.Client(api_key=st.secrets["gemini_api_key"])
+client = genai.Client(api_key=st.secrets["gemini_api"])
 
 # 4. 단어 데이터 정의 (내부 프롬프트용 뜻풀이 매핑 포함)
 WORD_CATEGORIES = {
@@ -167,7 +167,6 @@ for category, items in WORD_CATEGORIES.items():
     cols = st.columns(4)  # 한 줄에 4개씩 깔끔하게 배치
     for idx, (word, _) in enumerate(items):
         with cols[idx % 4]:
-            # 한자 병기 단어는 체크박스 라벨을 깔끔하게 유지
             if st.checkbox(word, key=f"chk_{word}"):
                 selected_words.append(word)
     st.write("")  # 카테고리 간 여백
