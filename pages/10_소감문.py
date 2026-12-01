@@ -139,7 +139,7 @@ st.markdown('<div class="main-title">✍️ AI 교육 소감문 작성기</div>'
 st.markdown('<div class="sub-title">교육 내용과 핵심 키워드만 선택하면 완성도 높은 소감문을 작성해 드립니다.</div>', unsafe_allow_html=True)
 
 # 6. 기본 정보 입력 섹션
-st.markdown('<div class="section-header">1. 기본 정보 입력</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header">1. 기본 정보 입력 (필수)</div>', unsafe_allow_html=True)
 col1, col2 = st.columns([2, 1])
 
 with col1:
@@ -158,7 +158,7 @@ with col2:
     )
 
 # 7. 키워드 선택 섹션
-st.markdown('<div class="section-header">2. 핵심 단어 선택 (최소 5개 ~ 최대 15개)</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header">2. 핵심 단어 선택 (필수: 최소 5개 ~ 최대 15개)</div>', unsafe_allow_html=True)
 
 selected_words = []
 
@@ -183,12 +183,12 @@ else:
     st.success(f"✅ 현재 **{word_count}개**의 단어가 선택되었습니다. (적정 범위: 5~15개)")
     is_valid_count = True
 
-# 8. 간단한 소감 입력 섹션
-st.markdown('<div class="section-header">3. 간단한 소감 메모</div>', unsafe_allow_html=True)
+# 8. 간단한 소감 입력 섹션 (선택사항)
+st.markdown('<div class="section-header">3. 간단한 소감 메모 (선택사항)</div>', unsafe_allow_html=True)
 user_memo = st.text_area(
-    "교육을 들으며 느낀 점, 인상 깊었던 내용, 앞으로의 다짐 등을 자유롭게 적어주세요.",
-    placeholder="예: 강사님의 실제 사례 중심 강의가 매우 유익했고, 평소 업무 방식을 돌아보는 계기가 되었습니다. 배운 내용을 팀원들과 공유하며 실무에 바로 적용해보고 싶습니다.",
-    height=130
+    "추가로 반영하고 싶은 내용이 있다면 자유롭게 적어주세요. 비워두셔도 교육명과 선택하신 단어를 바탕으로 자연스럽게 작성해 드립니다.",
+    placeholder="예: 강사님의 실제 사례 중심 강의가 매우 유익했고, 평소 업무 방식을 돌아보는 계기가 되었습니다. (입력하지 않아도 작성 가능)",
+    height=120
 )
 
 st.write("")
@@ -203,8 +203,6 @@ generate_btn = st.button(
 if generate_btn:
     if not edu_title.strip():
         st.error("📌 어떤 교육의 소감문인지 교육명을 입력해 주세요.")
-    elif not user_memo.strip():
-        st.error("📌 간단한 소감 메모를 입력해 주세요.")
     else:
         # 한자 표기 제거 후 순수 한글 단어 리스트 및 의미 가이드 구성
         clean_words_guide = []
@@ -212,6 +210,12 @@ if generate_btn:
             pure_word = w.split("(")[0]
             clean_words_guide.append(f"- {pure_word}: {WORD_MEANINGS[w]}")
         words_prompt_text = "\n".join(clean_words_guide)
+
+        # 사용자 메모 유무에 따른 프롬프트 분기
+        if user_memo.strip():
+            memo_instruction = f"5. 사용자 메모 (이 내용을 글의 중심 뼈대와 핵심 메시지로 반영할 것):\n{user_memo.strip()}"
+        else:
+            memo_instruction = "5. 사용자 메모: 별도 입력 없음 (교육명과 선택한 핵심 단어들의 의미를 유기적으로 연결하여 진정성 있는 소감을 풍부하게 구성할 것)"
 
         prompt = f"""
 당신은 진정성 있고 세련된 글을 작성하는 전문 에디터입니다.
@@ -224,8 +228,7 @@ if generate_btn:
 4. 필수 포함 단어 (아래 단어들을 문맥에 맞게 자연스럽게 녹여내어 모두 사용할 것. 동사/형용사는 문맥에 따라 자연스럽게 어미 활용 가능):
 {words_prompt_text}
 
-5. 사용자 메모 (이 내용을 글의 중심 뼈대와 핵심 메시지로 반영할 것):
-{user_memo}
+{memo_instruction}
 
 [출력 주의사항]
 - 서론(배경 및 첫인상) - 본론(배움과 깨달음) - 결론(앞으로의 다짐)의 흐름이 자연스럽게 이어지도록 작성하세요.
